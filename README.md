@@ -1,52 +1,51 @@
-# CSE-584: Midterm Project
+# Which LLM Wrote This? Source Identification for LLM Completions
+
+Penn State CSE 584 (Machine Learning) midterm project.
+
 ## Task
-Given a set of truncated texts, for each piece of text xi, such as “Yesterday I went”, ask different Large Language Models (LLMs) to complete it by appending xj =”to Costco and purchased a floor cleaner.” so you get a complete text like “Yesterday I went to Costco and purchased a floor cleaner.” from each LLM. The same xi leads to different xj. Now please build a deep learning classifier to figure out, for each input (xi, xj), which LLM was used for this pair.
-## Setup Environment 
-Setup Python3 environment with python version 3.8 and above.
-### Install requirements
-Install requirements required for running the project by executing
-````
-pip install -r requirements.txt
-````
-## Folder Structure
-````
+
+Give several large language models the same truncated sentence `xi` (for example, "Yesterday I went") and let each one complete it with `xj` (for example, "to Costco and purchased a floor cleaner."). Given an `(xi, xj)` pair, the classifier predicts which LLM wrote the completion.
+
+## Dataset
+
+I generated completions from five model families: **LLaMA, GPT-J, Pythia, OPT, and BLOOM**.
+
+- 12,944 samples in `dataset.csv`, balanced across the 5 classes (about 2,589 each)
+- 70% for training and 30% for validation
+- Random guessing would score 20%
+
+## Results
+
+| Model | Validation accuracy |
+|---|---|
+| Fine-tuned BERT (`bert-base-uncased`) | **40.3%** |
+| BERT with other learning rates and batch sizes | 37.0% |
+| LSTM built from scratch | 22.0% |
+
+BERT reached about twice the chance rate and beat the LSTM by a wide margin. Both models overfit: the LSTM reached 82% training accuracy, and a 5-fold cross-validation run reached 92% training accuracy, while validation accuracy stayed low. Dropout raised the LSTM from about 25% to 30% in the report's runs. More data is the main next step. The full analysis, including per-class metrics and the confusion matrix, is in [`Vedant_Sawant_Midterm_Report.pdf`](Vedant_Sawant_Midterm_Report.pdf).
+
+## Repository layout
+
+```
 .
-├── Dataset. - These contain miscellaneous files which were created while creating dataset.
-├── DeepLearningBertClassifier.ipynb. - This is the best Deep Learning Classifier which uses BERT model and gave accuracy of 40%
-├── DeepLearningClassifier.ipynb - This is the Deep Learning LSTM RNN Classifier that i created from scrat which gave 26% validation accuracy
-├── HyperParameterTestClassifier.ipynb - This the Deep Learning Classifier which uses BERT model with different Parameters than that of the best one.
-├── Miscellaneous - These are the Miscellaneous scripts and files which were created during the course of project
-├── README.md
-├── Vedant_Sawant_Midterm_Report.pdf - This the Project report
-├── dataset.csv - This contains the whole dataset on which model was trained.
-└── requirements.txt - This is the requirements file which needs to be installed before executing the project.
-├── bloom.ipynb - This file is used to create the xij for bloom model.
-├── gptj.ipynb - This file is used to create the xij for gptj model.
-├── llama.ipynb - This file is used to create the xij for llama model.
-├── opt.ipynb - This file is used to create the xij for opt model.
-├── pythia.ipynb - This file is used to create the xij for pythia model.
-└── xi.txt - Collection of xi
+├── DeepLearningBertClassifier.ipynb     # best model: fine-tuned BERT (40.3%)
+├── HyperParameterTestClassifier.ipynb   # BERT with other learning rates and batch sizes
+├── DeepLearningClassifier.ipynb         # LSTM classifier built from scratch
+├── bloom.ipynb, gptj.ipynb, llama.ipynb,
+│   opt.ipynb, pythia.ipynb              # generate completions (xj) for each model
+├── xi.txt                               # the truncated prompts (xi)
+├── dataset.csv                          # final labeled dataset
+├── Dataset/, Miscellaneous/             # intermediate files from dataset creation
+├── Vedant_Sawant_Midterm_Report.pdf     # project report
+└── requirements.txt
+```
 
+## Run it
 
-````
-## Program Code execution
-### Classifier
-I have already created the dataset.csv file. So if you want to replicate the results of the deep learning classifier, then run the cells of Classifier notebook
-````
-├── DeepLearningBertClassifier.ipynb. - This is the best Deep Learning Classifier which uses BERT model and gave accuracy of 40%
-├── DeepLearningClassifier.ipynb - This is the Deep Learning LSTM RNN Classifier that i created from scrat which gave 26% validation accuracy
-├── HyperParameterTest.ipynb - This the Deep Learning Classifier which uses BERT model with different Parameters than that of the best one.
+Use Python 3.8 or later:
 
-````
-### Creating Dataset
-I have added xi.txt file which contains all the xi. So if you want to create a dataset of a particular model then run the cells of the <model_name>.ipynb file.
-````
-├── bloom.ipynb - This file is used to create the xij for bloom model.
-├── gptj.ipynb - This file is used to create the xij for gptj model.
-├── llama.ipynb - This file is used to create the xij for llama model.
-├── opt.ipynb - This file is used to create the xij for opt model.
-├── pythia.ipynb - This file is used to create the xij for pythia model.
-└── xi.txt - Collection of xi
-````
-This will create a xij<model_name>.txt. Then use the entries of these txt and then create a dataset.csv. 
-Dataset.csv has 2 columns where one is completed xij named 'x' and other is the label of the model used named 'y'.
+```bash
+pip install -r requirements.txt
+```
+
+`dataset.csv` is already built, so to reproduce the results, run the cells in `DeepLearningBertClassifier.ipynb` or `DeepLearningClassifier.ipynb`. To rebuild the dataset, run the five generation notebooks first.
